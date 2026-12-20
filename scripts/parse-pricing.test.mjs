@@ -5,11 +5,13 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   parseModelsFromMarkdown,
+  parseModelsFromMarkdownLists,
   parseAutoPoolFromMarkdown,
   catalogIsStale,
 } from "./update-models.mjs";
 
 const FIXTURE = join(dirname(fileURLToPath(import.meta.url)), "fixtures", "pricing-snippet.md");
+const LIST_FIXTURE = join(dirname(fileURLToPath(import.meta.url)), "fixtures", "pricing-list-snippet.md");
 
 test("parseModelsFromMarkdown extracts API model rows", () => {
   const md = readFileSync(FIXTURE, "utf8");
@@ -49,4 +51,44 @@ test("parseAutoPoolFromMarkdown extracts Auto + Composer rates", () => {
   assert.equal(pool.cacheWriteP, 1.25);
   assert.equal(pool.cacheP, 0.25);
   assert.equal(pool.outputP, 6);
+});
+
+test("parseModelsFromMarkdownLists extracts bullet-list rates from current docs", () => {
+  const md = readFileSync(LIST_FIXTURE, "utf8");
+  const models = parseModelsFromMarkdownLists(md);
+  assert.equal(models.length, 7);
+
+  const composerFast = models.find((m) => m.name === "Composer 2.5 (Fast)");
+  assert.ok(composerFast);
+  assert.equal(composerFast.inputP, 3);
+  assert.equal(composerFast.cacheP, 0.5);
+  assert.equal(composerFast.cacheWriteP, 0);
+  assert.equal(composerFast.outputP, 15);
+
+  const sonnet = models.find((m) => m.name === "Claude Sonnet 5.5");
+  assert.equal(sonnet.inputP, 2);
+  assert.equal(sonnet.cacheWriteP, 2.5);
+  assert.equal(sonnet.cacheP, 0.1);
+  assert.equal(sonnet.outputP, 10);
+
+  const ember = models.find((m) => m.name === "Muse Ember 1.1");
+  assert.ok(ember);
+  assert.equal(ember.inputP, 0);
+  assert.equal(ember.outputP, 0);
+  assert.equal(ember.rules?.free, true);
+
+  const older = models.find((m) => m.name === "Claude 4.6 Sonnet");
+  assert.equal(older.rules?.older, true);
+  assert.match(older.notes, /Older model/);
+
+  const fastMode = models.find((m) => m.name === "Claude Opus 4.7 (fast mode)");
+  assert.ok(fastMode);
+  assert.equal(fastMode.inputP, 30);
+  assert.equal(fastMode.rules?.isFastModeVariant, true);
+});
+
+test("parseModelsFromMarkdown still reads legacy pricing tables", () => {
+  const md = readFileSync(FIXTURE, "utf8");
+  const models = parseModelsFromMarkdown(md);
+  assert.ok(models.length >= 2);
 });

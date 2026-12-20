@@ -1,9 +1,9 @@
 {
-  "updatedAt": "2026-11-28T15:32:30.116Z",
-  "checkedAt": "2026-11-29T15:34:40.622Z",
-  "source": "https://cursor.com/docs/models-and-pricing",
-  "sourceDigest": "653a9ff7d68408e1",
-  "sourceDigestSince": "2026-11-19T15:45:41.241Z",
+  "updatedAt": "2026-12-20T12:26:53.713Z",
+  "checkedAt": "2026-12-20T12:26:54.091Z",
+  "source": "https://docs.grok.com/build/agents-window/models-and-pricing",
+  "sourceDigest": "18ab3aaaf77a8756",
+  "sourceDigestSince": "2026-12-20T12:26:53.713Z",
   "models": [
     {
       "name": "Claude 4 Sonnet",
@@ -11,9 +11,10 @@
       "cacheP": 0.3,
       "cacheWriteP": 3.75,
       "outputP": 15,
-      "notes": "Hidden by default; Thinking variant counts as 2 requests in legacy pricing",
+      "notes": "Older model; Hidden by default; Thinking variant counts as 2 requests in legacy pricing",
       "rules": {
-        "hidden": true
+        "hidden": true,
+        "older": true
       }
     },
     {
@@ -22,11 +23,12 @@
       "cacheP": 0.6,
       "cacheWriteP": 7.5,
       "outputP": 22.5,
-      "notes": "Hidden by default; Thinking variant counts as 2 requests in legacy pricing; This model can be very expensive due to the large context window; The cost is 2x when the input exceeds 200k tokens",
+      "notes": "Older model; Hidden by default; Thinking variant counts as 2 requests in legacy pricing; This model can be very expensive due to the large context window; The cost is 2x when the input exceeds 200k tokens",
       "rules": {
         "hidden": true,
         "longContextInputMultiplier": 2,
-        "longContextThresholdK": 200
+        "longContextThresholdK": 200,
+        "older": true
       }
     },
     {
@@ -35,10 +37,11 @@
       "cacheP": 0.1,
       "cacheWriteP": 1.25,
       "outputP": 5,
-      "notes": "Hidden by default; Bedrock/Vertex: regional endpoints +10% surcharge; Cache: writes 1.25x, reads 0.1x",
+      "notes": "Older model; Hidden by default; Bedrock/Vertex: regional endpoints +10% surcharge; Cache: writes 1.25x, reads 0.1x",
       "rules": {
         "hidden": true,
-        "regionalSurchargePct": 10
+        "regionalSurchargePct": 10,
+        "older": true
       }
     },
     {
@@ -47,10 +50,11 @@
       "cacheP": 0.5,
       "cacheWriteP": 6.25,
       "outputP": 25,
-      "notes": "Hidden by default; Requires Max Mode on legacy request-based plans",
+      "notes": "Older model; Hidden by default; Requires Max Mode on legacy request-based plans",
       "rules": {
         "hidden": true,
-        "requiresMaxMode": true
+        "requiresMaxMode": true,
+        "older": true
       }
     },
     {
@@ -59,11 +63,12 @@
       "cacheP": 0.3,
       "cacheWriteP": 3.75,
       "outputP": 15,
-      "notes": "Hidden by default; Requires Max Mode on legacy request-based plans; Up to 1M tokens with extended context at the same per-token rates (no long-context surcharge)",
+      "notes": "Older model; Hidden by default; Requires Max Mode on legacy request-based plans; Up to 1M tokens with extended context at the same per-token rates (no long-context surcharge)",
       "rules": {
         "hidden": true,
         "requiresMaxMode": true,
-        "maxModeWaivesLongSurcharge": true
+        "maxModeWaivesLongSurcharge": true,
+        "older": true
       }
     },
     {
@@ -72,11 +77,12 @@
       "cacheP": 0.5,
       "cacheWriteP": 6.25,
       "outputP": 25,
-      "notes": "Hidden by default; Requires Max Mode on legacy request-based plans; Up to 1M tokens with extended context at the same per-token rates (no long-context surcharge)",
+      "notes": "Older model; Hidden by default; Requires Max Mode on legacy request-based plans; Up to 1M tokens with extended context at the same per-token rates (no long-context surcharge)",
       "rules": {
         "hidden": true,
         "requiresMaxMode": true,
-        "maxModeWaivesLongSurcharge": true
+        "maxModeWaivesLongSurcharge": true,
+        "older": true
       }
     },
     {
@@ -85,11 +91,12 @@
       "cacheP": 0.3,
       "cacheWriteP": 3.75,
       "outputP": 15,
-      "notes": "Hidden by default; Requires Max Mode on legacy request-based plans; Up to 1M tokens with extended context at the same per-token rates (no long-context surcharge)",
+      "notes": "Older model; Hidden by default; Requires Max Mode on legacy request-based plans; Up to 1M tokens with extended context at the same per-token rates (no long-context surcharge)",
       "rules": {
         "hidden": true,
         "requiresMaxMode": true,
-        "maxModeWaivesLongSurcharge": true
+        "maxModeWaivesLongSurcharge": true,
+        "older": true
       }
     },
     {
@@ -98,11 +105,12 @@
       "cacheP": 0.5,
       "cacheWriteP": 6.25,
       "outputP": 25,
-      "notes": "Hidden by default; Requires Max Mode on legacy request-based plans; Up to 1M tokens with extended context at the same per-token rates (no long-context surcharge)",
+      "notes": "Older model; Hidden by default; Requires Max Mode on legacy request-based plans; Up to 1M tokens with extended context at the same per-token rates (no long-context surcharge)",
       "rules": {
         "hidden": true,
         "requiresMaxMode": true,
-        "maxModeWaivesLongSurcharge": true
+        "maxModeWaivesLongSurcharge": true,
+        "older": true
       }
     },
     {
@@ -111,10 +119,11 @@
       "cacheP": 1,
       "cacheWriteP": 12.5,
       "outputP": 50,
-      "notes": "Hidden by default; Requires data retention approval for Enterprise customers, Teams and individual customers with Privacy Mode enabled; Anthropic stores agent input and output data for harm-prevention processes; this data is not used to train or improve Anthropic models or products; Requests that trip a security guardrail are automatically routed to Claude Opus; About 2x the cost of Claude Opus 5; Requires Max Mode on legacy request-based plans",
+      "notes": "Older model; Hidden by default; Requires data retention approval for Enterprise customers, Teams and individual customers with Privacy Mode enabled; Anthropic stores agent input and output data for harm-prevention processes; this data is not used to train or improve Anthropic models or products; Requests that trip a security guardrail are automatically routed to Claude Opus; About 2x the cost of Claude Opus 5; Requires Max Mode on legacy request-based plans",
       "rules": {
         "hidden": true,
-        "requiresMaxMode": true
+        "requiresMaxMode": true,
+        "older": true
       }
     },
     {
@@ -123,10 +132,11 @@
       "cacheP": 0.25,
       "cacheWriteP": 12.5,
       "outputP": 50,
-      "notes": "Hidden by default; Requires data retention approval for Enterprise customers, Teams and individual customers with Privacy Mode enabled; Anthropic stores agent input and output data for harm-prevention processes; this data is not used to train or improve Anthropic models or products; Requests that trip a security guardrail are automatically routed to Claude Opus; Prompt-cache reads are $0.25/M, 75% below the standard cache-read rate; About 2.5x the cost of Claude Opus 5.5 on input and output; Requires Max Mode on legacy request-based plans",
+      "notes": "Older model; Hidden by default; Requires data retention approval for Enterprise customers, Teams and individual customers with Privacy Mode enabled; Anthropic stores agent input and output data for harm-prevention processes; this data is not used to train or improve Anthropic models or products; Requests that trip a security guardrail are automatically routed to Claude Opus; Prompt-cache reads are $0.25/M, 75% below the standard cache-read rate; About 2.5x the cost of Claude Opus 5.5 on input and output; Requires Max Mode on legacy request-based plans",
       "rules": {
         "hidden": true,
-        "requiresMaxMode": true
+        "requiresMaxMode": true,
+        "older": true
       }
     },
     {
@@ -157,9 +167,10 @@
       "cacheP": 3,
       "cacheWriteP": 37.5,
       "outputP": 150,
-      "notes": "Hidden by default; Requires Max Mode on legacy request-based plans; Limited research preview; Up to 1M tokens with extended context at the same per-token rates as shorter context",
+      "notes": "Older model; Hidden by default; Requires Max Mode on legacy request-based plans; Limited research preview; Up to 1M tokens with extended context at the same per-token rates as shorter context",
       "rules": {
-        "isFastModeVariant": true
+        "isFastModeVariant": true,
+        "older": true
       }
     },
     {
@@ -168,12 +179,13 @@
       "cacheP": 0.5,
       "cacheWriteP": 6.25,
       "outputP": 25,
-      "notes": "Hidden by default; Requires Max Mode on legacy request-based plans; Fast mode (\\`claude-opus-4-8-fast\\`) requires Max Mode on legacy request-based plans; Fast mode is 3x lower per-token pricing than Opus 4.7 fast mode; Up to 1M tokens with extended context at the same per-token rates (no long-context surcharge)",
+      "notes": "Older model; Hidden by default; Requires Max Mode on legacy request-based plans; Fast mode (\\`claude-opus-4-8-fast\\`) requires Max Mode on legacy request-based plans; Fast mode is 3x lower per-token pricing than Opus 4.7 fast mode; Up to 1M tokens with extended context at the same per-token rates (no long-context surcharge)",
       "rules": {
         "hidden": true,
         "requiresMaxMode": true,
         "maxModeWaivesLongSurcharge": true,
-        "fastModeAvailable": true
+        "fastModeAvailable": true,
+        "older": true
       }
     },
     {
@@ -182,12 +194,13 @@
       "cacheP": 0.5,
       "cacheWriteP": 6.25,
       "outputP": 25,
-      "notes": "Hidden by default; Requires Max Mode on legacy request-based plans; Fast mode (\\`claude-opus-5-fast\\`) requires Max Mode on legacy request-based plans; Up to 1M tokens with extended context at the same per-token rates (no long-context surcharge)",
+      "notes": "Older model; Hidden by default; Requires Max Mode on legacy request-based plans; Fast mode (\\`claude-opus-5-fast\\`) requires Max Mode on legacy request-based plans; Up to 1M tokens with extended context at the same per-token rates (no long-context surcharge)",
       "rules": {
         "hidden": true,
         "requiresMaxMode": true,
         "maxModeWaivesLongSurcharge": true,
-        "fastModeAvailable": true
+        "fastModeAvailable": true,
+        "older": true
       }
     },
     {
@@ -209,11 +222,12 @@
       "cacheP": 0.2,
       "cacheWriteP": 2.5,
       "outputP": 10,
-      "notes": "Hidden by default; Requires Max Mode on legacy request-based plans; Up to 1M tokens with extended context at the same per-token rates (no long-context surcharge); Uses an updated tokenizer, so the same input can map to more tokens",
+      "notes": "Older model; Hidden by default; Requires Max Mode on legacy request-based plans; Up to 1M tokens with extended context at the same per-token rates (no long-context surcharge); Uses an updated tokenizer, so the same input can map to more tokens",
       "rules": {
         "hidden": true,
         "requiresMaxMode": true,
-        "maxModeWaivesLongSurcharge": true
+        "maxModeWaivesLongSurcharge": true,
+        "older": true
       }
     },
     {
@@ -250,9 +264,10 @@
       "cacheP": 0.006,
       "cacheWriteP": 0,
       "outputP": 1.2,
-      "notes": "Hidden by default",
+      "notes": "Older model; Hidden by default",
       "rules": {
-        "hidden": true
+        "hidden": true,
+        "older": true
       }
     },
     {
@@ -261,9 +276,10 @@
       "cacheP": 0.03,
       "cacheWriteP": 0,
       "outputP": 2.5,
-      "notes": "Hidden by default",
+      "notes": "Older model; Hidden by default",
       "rules": {
-        "hidden": true
+        "hidden": true,
+        "older": true
       }
     },
     {
@@ -272,9 +288,10 @@
       "cacheP": 0.05,
       "cacheWriteP": 0,
       "outputP": 3,
-      "notes": "Hidden by default",
+      "notes": "Older model; Hidden by default",
       "rules": {
-        "hidden": true
+        "hidden": true,
+        "older": true
       }
     },
     {
@@ -283,9 +300,10 @@
       "cacheP": 0.2,
       "cacheWriteP": 0,
       "outputP": 12,
-      "notes": "Hidden by default",
+      "notes": "Older model; Hidden by default",
       "rules": {
-        "hidden": true
+        "hidden": true,
+        "older": true
       }
     },
     {
@@ -294,9 +312,10 @@
       "cacheP": 0.2,
       "cacheWriteP": 0,
       "outputP": 12,
-      "notes": "Hidden by default; Native image generation model optimized for speed, flexibility, and contextual understanding; Text input and output priced the same as Gemini 3 Pro; Image output: $120/1M tokens (\\~$0.134 per 1K/2K image, \\~$0.24 per 4K image); Preview models may change before becoming stable and have more restrictive rate limits",
+      "notes": "Older model; Hidden by default; Native image generation model optimized for speed, flexibility, and contextual understanding; Text input and output priced the same as Gemini 3 Pro; Image output: $120/1M tokens (\\~$0.134 per 1K/2K image, \\~$0.24 per 4K image); Preview models may change before becoming stable and have more restrictive rate limits",
       "rules": {
-        "hidden": true
+        "hidden": true,
+        "older": true
       }
     },
     {
@@ -313,9 +332,10 @@
       "cacheP": 0.15,
       "cacheWriteP": 0,
       "outputP": 9,
-      "notes": "Hidden by default",
+      "notes": "Older model; Hidden by default",
       "rules": {
-        "hidden": true
+        "hidden": true,
+        "older": true
       }
     },
     {
@@ -324,9 +344,10 @@
       "cacheP": 0.03,
       "cacheWriteP": 0,
       "outputP": 2.5,
-      "notes": "Hidden by default; Used only for the Auto-review classifier. It is not selectable as a chat or agent model",
+      "notes": "Older model; Hidden by default; Used only for the Auto-review classifier. It is not selectable as a chat or agent model",
       "rules": {
-        "hidden": true
+        "hidden": true,
+        "older": true
       }
     },
     {
@@ -335,9 +356,10 @@
       "cacheP": 0.15,
       "cacheWriteP": 0,
       "outputP": 7.5,
-      "notes": "Hidden by default",
+      "notes": "Older model; Hidden by default",
       "rules": {
-        "hidden": true
+        "hidden": true,
+        "older": true
       }
     },
     {
@@ -346,9 +368,10 @@
       "cacheP": 0.075,
       "cacheWriteP": 0,
       "outputP": 3.75,
-      "notes": "Hidden by default",
+      "notes": "Older model; Hidden by default",
       "rules": {
-        "hidden": true
+        "hidden": true,
+        "older": true
       }
     },
     {
@@ -361,18 +384,18 @@
     },
     {
       "name": "Gemini 4 Argon",
-      "inputP": 2,
-      "cacheP": 0.1,
+      "inputP": 4,
+      "cacheP": 0.2,
       "cacheWriteP": 0,
-      "outputP": 10,
+      "outputP": 20,
       "notes": "-"
     },
     {
       "name": "Gemini 4 Carbon",
-      "inputP": 2,
-      "cacheP": 0.1,
+      "inputP": 4,
+      "cacheP": 0.2,
       "cacheWriteP": 0,
-      "outputP": 10,
+      "outputP": 20,
       "notes": "Introductory pricing through November 30, 2026. From December 1, 2026: $4 input, $0.20 cache read, $20 output per 1M tokens"
     },
     {
@@ -392,14 +415,22 @@
       "notes": "-"
     },
     {
+      "name": "Gemini Helium",
+      "inputP": 1.5,
+      "cacheP": 0.075,
+      "cacheWriteP": 0,
+      "outputP": 7.5
+    },
+    {
       "name": "GLM 5.2",
       "inputP": 1.4,
       "cacheP": 0.26,
       "cacheWriteP": 0,
       "outputP": 4.4,
-      "notes": "Hidden by default",
+      "notes": "Older model; Hidden by default",
       "rules": {
-        "hidden": true
+        "hidden": true,
+        "older": true
       }
     },
     {
@@ -408,9 +439,10 @@
       "cacheP": 0.26,
       "cacheWriteP": 0,
       "outputP": 4.4,
-      "notes": "Hidden by default; Same per-token rates as GLM 5.2",
+      "notes": "Older model; Hidden by default; Same per-token rates as GLM 5.2",
       "rules": {
-        "hidden": true
+        "hidden": true,
+        "older": true
       }
     },
     {
@@ -419,223 +451,67 @@
       "cacheP": 0.029,
       "cacheWriteP": 0,
       "outputP": 0.5,
-      "notes": "Hidden by default",
-      "rules": {
-        "hidden": true
-      }
-    },
-    {
-      "name": "GPT-5",
-      "inputP": 1.25,
-      "cacheP": 0.125,
-      "cacheWriteP": 0,
-      "outputP": 10,
-      "notes": "Hidden by default; Agentic and reasoning capabilities; Available reasoning effort variant is gpt-5-high",
-      "rules": {
-        "hidden": true
-      }
-    },
-    {
-      "name": "GPT-5 Fast",
-      "inputP": 2.5,
-      "cacheP": 0.25,
-      "cacheWriteP": 0,
-      "outputP": 20,
-      "notes": "Hidden by default; Faster speed but 2x price; Available reasoning effort variants are gpt-5-high-fast, gpt-5-low-fast",
-      "rules": {
-        "isFastModeVariant": true
-      }
-    },
-    {
-      "name": "GPT-5 Mini",
-      "inputP": 0.25,
-      "cacheP": 0.025,
-      "cacheWriteP": 0,
-      "outputP": 2,
-      "notes": "Hidden by default",
-      "rules": {
-        "hidden": true
-      }
-    },
-    {
-      "name": "GPT-5-Codex",
-      "inputP": 1.25,
-      "cacheP": 0.125,
-      "cacheWriteP": 0,
-      "outputP": 10,
-      "notes": "Hidden by default; Agentic and reasoning capabilities",
-      "rules": {
-        "hidden": true
-      }
-    },
-    {
-      "name": "GPT-5.1 Codex",
-      "inputP": 1.25,
-      "cacheP": 0.125,
-      "cacheWriteP": 0,
-      "outputP": 10,
-      "notes": "Hidden by default; Agentic and reasoning capabilities",
-      "rules": {
-        "hidden": true
-      }
-    },
-    {
-      "name": "GPT-5.1 Codex Max",
-      "inputP": 1.25,
-      "cacheP": 0.125,
-      "cacheWriteP": 0,
-      "outputP": 10,
-      "notes": "Hidden by default",
-      "rules": {
-        "hidden": true
-      }
-    },
-    {
-      "name": "GPT-5.1 Codex Mini",
-      "inputP": 0.25,
-      "cacheP": 0.025,
-      "cacheWriteP": 0,
-      "outputP": 2,
-      "notes": "Hidden by default; Agentic and reasoning capabilities; 4x rate limits compared to GPT-5.1 Codex",
-      "rules": {
-        "hidden": true
-      }
-    },
-    {
-      "name": "GPT-5.2",
-      "inputP": 1.75,
-      "cacheP": 0.175,
-      "cacheWriteP": 0,
-      "outputP": 14,
-      "notes": "Hidden by default; Agentic and reasoning capabilities; Available reasoning effort variant is gpt-5.2-high",
-      "rules": {
-        "hidden": true
-      }
-    },
-    {
-      "name": "GPT-5.2 Codex",
-      "inputP": 1.75,
-      "cacheP": 0.175,
-      "cacheWriteP": 0,
-      "outputP": 14,
-      "notes": "Hidden by default; Agentic and reasoning capabilities",
-      "rules": {
-        "hidden": true
-      }
-    },
-    {
-      "name": "GPT-5.3 Codex",
-      "inputP": 1.75,
-      "cacheP": 0.175,
-      "cacheWriteP": 0,
-      "outputP": 14,
-      "notes": "Hidden by default; Requires Max Mode on legacy request-based plans; Agentic and reasoning capabilities; Available reasoning effort variant is gpt-5.3-codex-high",
+      "notes": "Older model; Hidden by default",
       "rules": {
         "hidden": true,
-        "requiresMaxMode": true
+        "older": true
       }
     },
     {
-      "name": "GPT-5.4",
-      "inputP": 2.5,
-      "cacheP": 0.25,
-      "cacheWriteP": 0,
-      "outputP": 15,
-      "notes": "Hidden by default; Requires Max Mode on legacy request-based plans; Agentic and reasoning capabilities; 90% discount on cached input tokens; Fast mode is 15% faster with 2x pricing; Long context supports up to 1M tokens with 2x input pricing",
-      "rules": {
-        "hidden": true,
-        "requiresMaxMode": true,
-        "cachedInputDiscountPct": 90,
-        "longContextInputMultiplier": 2,
-        "longContextThresholdK": 200,
-        "fastModeAvailable": true,
-        "fastModeMultiplier": 2
-      }
+      "name": "GPT-6 Astra",
+      "inputP": 10,
+      "cacheP": 1,
+      "cacheWriteP": 12.5,
+      "outputP": 50
     },
     {
-      "name": "GPT-5.4 Mini",
-      "inputP": 0.75,
-      "cacheP": 0.075,
-      "cacheWriteP": 0,
-      "outputP": 4.5,
-      "notes": "Hidden by default; Smaller, faster variant of GPT-5.4; 90% discount on cached input tokens",
-      "rules": {
-        "hidden": true,
-        "cachedInputDiscountPct": 90
-      }
+      "name": "GPT-6 Luna",
+      "inputP": 0.1,
+      "cacheP": 0.01,
+      "cacheWriteP": 0.125,
+      "outputP": 0.5
     },
     {
-      "name": "GPT-5.4 Nano",
-      "inputP": 0.2,
-      "cacheP": 0.02,
-      "cacheWriteP": 0,
-      "outputP": 1.25,
-      "notes": "Hidden by default; Smallest GPT-5.4 variant, optimized for cost; 90% discount on cached input tokens",
-      "rules": {
-        "hidden": true,
-        "cachedInputDiscountPct": 90
-      }
-    },
-    {
-      "name": "GPT-5.5",
-      "inputP": 5,
-      "cacheP": 0.5,
-      "cacheWriteP": 0,
-      "outputP": 30,
-      "notes": "Hidden by default; Requires Max Mode on legacy request-based plans; Agentic and reasoning capabilities; More token-efficient than GPT-5.4 on comparable tasks; Improved persistence on long-running tasks; Fast mode is available at higher rates; Long context supports up to 1M tokens with 2x input pricing",
-      "rules": {
-        "hidden": true,
-        "requiresMaxMode": true,
-        "longContextInputMultiplier": 2,
-        "longContextThresholdK": 200,
-        "fastModeAvailable": true,
-        "fastModeMultiplier": 2
-      }
-    },
-    {
-      "name": "GPT-5.6 Luna",
-      "inputP": 0.2,
-      "cacheP": 0.02,
-      "cacheWriteP": 0.25,
-      "outputP": 1.2,
-      "notes": "Requires Max Mode on legacy request-based plans; Smallest GPT-5.6 variant, optimized for cost and speed; Agentic and reasoning capabilities; Fast mode is available at 2x pricing; Long context supports up to 1M tokens with 2x input pricing; Fast mode is available for long context (>272k) at 2x Fast input pricing; Cache writes are billed at 1.25x the uncached input rate",
-      "rules": {
-        "requiresMaxMode": true,
-        "longContextInputMultiplier": 2,
-        "longContextThresholdK": 200,
-        "fastModeAvailable": true,
-        "fastModeMultiplier": 2
-      }
-    },
-    {
-      "name": "GPT-5.6 Sol",
-      "inputP": 4,
-      "cacheP": 0.4,
-      "cacheWriteP": 5,
-      "outputP": 20,
-      "notes": "Requires Max Mode on legacy request-based plans; Agentic and reasoning capabilities; Fast mode is available at 2x pricing; Long context supports up to 1M tokens with 2x input pricing; Fast mode is available for long context (>272k) at 2x Fast input pricing; Cache writes are billed at 1.25x the uncached input rate; Promotional pricing through November 21, 2026",
-      "rules": {
-        "requiresMaxMode": true,
-        "longContextInputMultiplier": 2,
-        "longContextThresholdK": 200,
-        "fastModeAvailable": true,
-        "fastModeMultiplier": 2
-      }
-    },
-    {
-      "name": "GPT-5.6 Terra",
+      "name": "GPT-6 Sol",
       "inputP": 2,
       "cacheP": 0.2,
       "cacheWriteP": 2.5,
-      "outputP": 12,
-      "notes": "Requires Max Mode on legacy request-based plans; Mid-tier GPT-5.6 variant between Sol and Luna; Agentic and reasoning capabilities; Fast mode is available at 2x pricing; Long context supports up to 1M tokens with 2x input pricing; Fast mode is available for long context (>272k) at 2x Fast input pricing; Cache writes are billed at 1.25x the uncached input rate",
-      "rules": {
-        "requiresMaxMode": true,
-        "longContextInputMultiplier": 2,
-        "longContextThresholdK": 200,
-        "fastModeAvailable": true,
-        "fastModeMultiplier": 2
-      }
+      "outputP": 10
+    },
+    {
+      "name": "GPT-6.1 Sol",
+      "inputP": 2,
+      "cacheP": 0.1,
+      "cacheWriteP": 2.5,
+      "outputP": 10
+    },
+    {
+      "name": "GPT-6.1 Terra",
+      "inputP": 1,
+      "cacheP": 0.05,
+      "cacheWriteP": 1.25,
+      "outputP": 5
+    },
+    {
+      "name": "GPT-6.2 Astra",
+      "inputP": 8,
+      "cacheP": 0.4,
+      "cacheWriteP": 10,
+      "outputP": 40
+    },
+    {
+      "name": "GPT-6.2 Sol",
+      "inputP": 2,
+      "cacheP": 0.1,
+      "cacheWriteP": 2.5,
+      "outputP": 10
+    },
+    {
+      "name": "GPT-6.3 Astra",
+      "inputP": 8,
+      "cacheP": 0.4,
+      "cacheWriteP": 10,
+      "outputP": 40
     },
     {
       "name": "Grok 4.5",
@@ -723,9 +599,10 @@
       "cacheP": 0.19,
       "cacheWriteP": 0,
       "outputP": 4,
-      "notes": "Hidden by default",
+      "notes": "Older model; Hidden by default",
       "rules": {
-        "hidden": true
+        "hidden": true,
+        "older": true
       }
     },
     {
@@ -734,11 +611,23 @@
       "cacheP": 0.3,
       "cacheWriteP": 0,
       "outputP": 15,
-      "notes": "Hidden by default; Requires Max Mode on legacy request-based plans; Up to 1M tokens with extended context at the same per-token rates (no long-context surcharge); No separate cache-write fee",
+      "notes": "Older model; Hidden by default; Requires Max Mode on legacy request-based plans; Up to 1M tokens with extended context at the same per-token rates (no long-context surcharge); No separate cache-write fee",
       "rules": {
         "hidden": true,
         "requiresMaxMode": true,
-        "maxModeWaivesLongSurcharge": true
+        "maxModeWaivesLongSurcharge": true,
+        "older": true
+      }
+    },
+    {
+      "name": "Muse Ember 1.1",
+      "inputP": 0,
+      "cacheP": 0,
+      "cacheWriteP": 0,
+      "outputP": 0,
+      "notes": "Free",
+      "rules": {
+        "free": true
       }
     },
     {
@@ -747,11 +636,12 @@
       "cacheP": 0.15,
       "cacheWriteP": 0,
       "outputP": 4.25,
-      "notes": "Hidden by default; Requires Max Mode on legacy request-based plans; Up to 1M tokens in Max Mode at the same per-token rates (no long-context surcharge); Cached input is billed at $0.15 per million tokens with no separate cache-write charge",
+      "notes": "Older model; Hidden by default; Requires Max Mode on legacy request-based plans; Up to 1M tokens in Max Mode at the same per-token rates (no long-context surcharge); Cached input is billed at $0.15 per million tokens with no separate cache-write charge",
       "rules": {
         "hidden": true,
         "requiresMaxMode": true,
-        "maxModeWaivesLongSurcharge": true
+        "maxModeWaivesLongSurcharge": true,
+        "older": true
       }
     },
     {
