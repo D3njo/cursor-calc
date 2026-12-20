@@ -5,11 +5,14 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   parseModelsFromMarkdown,
+  parseModelsFromMarkdownLists,
   parseAutoPoolFromMarkdown,
+  applyNotesToModels,
   catalogIsStale,
 } from "./update-models.mjs";
 
 const FIXTURE = join(dirname(fileURLToPath(import.meta.url)), "fixtures", "pricing-snippet.md");
+const LIST_FIXTURE = join(dirname(fileURLToPath(import.meta.url)), "fixtures", "pricing-list-snippet.md");
 
 test("parseModelsFromMarkdown extracts API model rows", () => {
   const md = readFileSync(FIXTURE, "utf8");
@@ -49,4 +52,63 @@ test("parseAutoPoolFromMarkdown extracts Auto + Composer rates", () => {
   assert.equal(pool.cacheWriteP, 1.25);
   assert.equal(pool.cacheP, 0.25);
   assert.equal(pool.outputP, 6);
+});
+
+test("parseModelsFromMarkdownLists extracts bullet-list rates from current docs", () => {
+  const md = readFileSync(LIST_FIXTURE, "utf8");
+  const models = parseModelsFromMarkdownLists(md);
+  assert.equal(models.length, 7);
+
+  const composerFast = models.find((m) => m.name === "Composer 2.5 (Fast)");
+  assert.ok(composerFast);
+  assert.equal(composerFast.inputP, 3);
+  assert.equal(composerFast.cacheP, 0.5);
+  assert.equal(composerFast.cacheWriteP, 0);
+  assert.equal(composerFast.outputP, 15);
+
+  const sonnet = models.find((m) => m.name === "Claude Sonnet 5.5");
+  assert.equal(sonnet.inputP, 2);
+  assert.equal(sonnet.cacheWriteP, 2.5);
+  assert.equal(sonnet.cacheP, 0.1);
+  assert.equal(sonnet.outputP, 10);
+
+  const ember = models.find((m) => m.name === "Muse Ember 1.1");
+  assert.ok(ember);
+  assert.equal(ember.inputP, 0);
+  assert.equal(ember.outputP, 0);
+  assert.equal(ember.rules?.free, true);
+
+  const older = models.find((m) => m.name === "Claude 4.6 Sonnet");
+  assert.equal(older.rules?.older, true);
+  assert.match(older.notes, /Older model/);
+
+  const fastMode = models.find((m) => m.name === "Claude Opus 4.7 (fast mode)");
+  assert.ok(fastMode);
+  assert.equal(fastMode.inputP, 30);
+  assert.equal(fastMode.rules?.isFastModeVariant, true);
+});
+
+test("parseModelsFromMarkdown still reads legacy pricing tables", () => {
+  const md = readFileSync(FIXTURE, "utf8");
+  const models = parseModelsFromMarkdown(md);
+  assert.ok(models.length >= 2);
+});
+
+test("applyNotesToModels attaches HTML docs notes to new catalog models", () => {
+  const models = parseModelsFromMarkdownLists(readFileSync(LIST_FIXTURE, "utf8"));
+  const html = `
+    <ul>
+      <li><span>Claude Sonnet 5.5:</span> Requires Max Mode on legacy request-based plans</li>
+      <li><span>Claude Sonnet 5.5:</span> Up to 1M tokens with extended context at the same per-token rates (no long-context surcharge)</li>
+      <li><span>Grok 4.7:</span> Fast mode is available at 2x pricing</li>
+      <li><span>Grok 4.7:</span> Long context (&gt;256k input tokens) is billed at 2x standard rates, up to 500k</li>
+    </ul>`;
+  const annotated = applyNotesToModels(models, html);
+  const sonnet = annotated.find((m) => m.name === "Claude Sonnet 5.5");
+  assert.equal(sonnet.rules?.requiresMaxMode, true);
+  assert.equal(sonnet.rules?.maxModeWaivesLongSurcharge, true);
+  const grok = annotated.find((m) => m.name === "Grok 4.7");
+  assert.equal(grok.rules?.fastModeAvailable, true);
+  assert.equal(grok.rules?.fastModeMultiplier, 2);
+  assert.equal(grok.rules?.longContextThresholdK, 256);
 });

@@ -275,11 +275,11 @@ const DEFAULT_MODELS = [
 const DEFAULT_ACTIVE_MODEL_IDS = [DEFAULT_COMPOSER_MODEL_ID];
 /** Cursor catalog models selected on first load (by display name). */
 const DEFAULT_FAVORITE_MODEL_KEYS = new Set([
-  "claude 4 7 opus",
-  "claude 4 6 sonnet",
-  "gpt 5 5",
+  "claude opus 5 5",
+  "claude sonnet 5 5",
+  "gpt 6 2 sol",
   "composer 2 5",
-  "gemini 3 5 flash",
+  "gemini 3 8 flash",
 ]);
 const isDefaultFavoriteModel = model =>
   isCursorModel(model) && DEFAULT_FAVORITE_MODEL_KEYS.has(modelKey(model.name));
@@ -480,7 +480,8 @@ function parseCatalogModels(payload) {
     if(!isValidCatalogName(name)) return;
     const inputP = Number(model.inputP)||0;
     const outputP = Number(model.outputP)||0;
-    if(!inputP || !outputP) return;
+    const isFree = !!model.rules?.free;
+    if((!inputP || !outputP) && !isFree) return;
     const entry = {
       id:modelIdFromName(name),
       name,

@@ -1,4 +1,4 @@
-const CACHE = 'cursor-calc-v13';
+const CACHE = 'cursor-calc-v15';
 // Increment CACHE whenever app shell files or cached CDN dependencies change.
 const ASSETS = [
   './',

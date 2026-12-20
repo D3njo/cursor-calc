@@ -2,9 +2,11 @@
 // Sync Cursor API model pricing into models.json.
 // No npm dependencies: runs on plain Node 20+ (built-in fetch).
 //
-// Primary source: https://cursor.com/docs/models-and-pricing
-// Cursor docs content-negotiate markdown vs HTML. Prefer markdown; the HTML page
-// is client-rendered and only ships a subset of pricing tables.
+// Primary source: https://docs.grok.com/build/agents-window/models-and-pricing
+// (legacy https://cursor.com/docs/models-and-pricing redirects here).
+// Docs content-negotiate markdown vs HTML. Prefer markdown; since late Nov 2026
+// the markdown page lists rates as bullets instead of Model/Input/Output tables.
+// HTML still ships the same rates as tables and is used as a fallback.
 //
 // Exits non-zero (without writing) if no models can be parsed, so a scheduled
 // workflow does not commit an empty catalog.
@@ -15,14 +17,17 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { dirname, join } from "node:path";
 import { parseNotesRules } from "./pricing-rules.mjs";
 
-const PRIMARY_SOURCE_URL = "https://cursor.com/docs/models-and-pricing";
+const PRIMARY_SOURCE_URL =
+  "https://docs.grok.com/build/agents-window/models-and-pricing";
 const SOURCE_URLS = [
   PRIMARY_SOURCE_URL,
+  "https://cursor.com/docs/models-and-pricing",
   "https://cursor.com/docs/models",
   "https://www.cursor.com/docs/models-and-pricing",
-  // llms.txt still lists the .md suffix; it 404s as of 2026-08-25 but keep as fallback.
   "https://cursor.com/docs/models-and-pricing.md",
 ];
+const MARKDOWN_ACCEPT = "text/markdown,text/plain,*/*";
+const HTML_ACCEPT = "text/html,application/xhtml+xml,*/*";
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const OUTPUT = join(ROOT, "models.json");
 const MIN_EXPECTED_MODELS = 30;
@@ -56,9 +61,20 @@ function stripHtml(s) {
 
 function parsePrice(s) {
   const raw = String(s);
+  if (/\bfree\b/i.test(raw)) return 0;
   const normalized = raw.includes(".") ? raw.replace(/,/g, "") : raw.replace(/,/g, ".");
   const m = normalized.match(/\$?\s*([0-9]+(?:\.[0-9]+)?)/);
   return m ? Number(m[1]) : 0;
+}
+
+function isFreeRate(s) {
+  return /\bfree\b/i.test(String(s || ""));
+}
+
+function hasBillableOrFreeRates(inputCell, outputCell, inputP, outputP) {
+  const inputOk = Boolean(inputP) || isFreeRate(inputCell);
+  const outputOk = Boolean(outputP) || isFreeRate(outputCell);
+  return inputOk && outputOk;
 }
 
 // ---------- Markdown table parser ----------
@@ -103,7 +119,145 @@ function parseModelsFromMarkdown(md) {
   const cleaned = tables
     .map((rows) => rows.filter((cells) => !isMarkdownSeparatorRow(cells)))
     .filter((rows) => rows.length >= 2);
-  return parseModelsFromTables(cleaned);
+  const fromTables = parseModelsFromTables(cleaned);
+  const fromLists = parseModelsFromMarkdownLists(md);
+  return mergeParsedModels(fromTables, fromLists);
+}
+
+const MARKDOWN_PRICE_LINE_RE =
+  /^\s*[-*]\s+(.+):\s*input\s+(.+?),\s*cache write\s+(.+?),\s*cache read\s+(.+?),\s*output\s+(.+?)\s*$/i;
+
+function stripProviderSuffix(name) {
+  return String(name)
+    .replace(/\s+\([^)]+\)\s*$/, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function headingLevel(line) {
+  const m = String(line).match(/^(#{1,6})\s+/);
+  return m ? m[1].length : 0;
+}
+
+function parseModelsFromMarkdownLists(md) {
+  const byKey = new Map();
+  let olderSection = false;
+  for (const line of String(md).split("\n")) {
+    const level = headingLevel(line);
+    if (level) {
+      const title = line.replace(/^#{1,6}\s+/, "").trim().toLowerCase();
+      if (title.includes("older model")) olderSection = true;
+      else if (level <= 3) olderSection = false;
+      continue;
+    }
+    const m = line.match(MARKDOWN_PRICE_LINE_RE);
+    if (!m) continue;
+    const name = stripProviderSuffix(extractModelName(m[1]));
+    if (!isValidModelName(name)) continue;
+    const inputP = parsePrice(m[2]);
+    const outputP = parsePrice(m[5]);
+    if (!hasBillableOrFreeRates(m[2], m[5], inputP, outputP)) continue;
+    const cacheWriteP = parsePrice(m[3]);
+    const cacheP = parsePrice(m[4]);
+    const notes = [];
+    if (olderSection) notes.push("Older model");
+    if (isFreeRate(m[2]) && isFreeRate(m[5])) notes.push("Free");
+    const entry = { name, inputP, cacheP, cacheWriteP, outputP };
+    if (notes.length) entry.notes = notes.join("; ");
+    const rules = parseNotesRules(entry.notes || "", name);
+    if (isFreeRate(m[2]) && isFreeRate(m[5])) rules.free = true;
+    if (olderSection) rules.older = true;
+    if (Object.keys(rules).length) entry.rules = rules;
+    byKey.set(nameKey(name), entry);
+  }
+  return [...byKey.values()];
+}
+
+function mergeParsedModels(...groups) {
+  const byKey = new Map();
+  for (const group of groups) {
+    for (const model of group || []) {
+      const key = nameKey(model.name);
+      if (!byKey.has(key)) byKey.set(key, model);
+    }
+  }
+  return [...byKey.values()];
+}
+
+function splitModelNames(list) {
+  const names = [];
+  let current = "";
+  let depth = 0;
+  for (const ch of String(list)) {
+    if (ch === "(") depth += 1;
+    else if (ch === ")") depth = Math.max(0, depth - 1);
+    if (ch === "," && depth === 0) {
+      if (current.trim()) names.push(current.trim());
+      current = "";
+    } else {
+      current += ch;
+    }
+  }
+  if (current.trim()) names.push(current.trim());
+  return names;
+}
+
+function extractNoteLines(text) {
+  const raw = String(text);
+  const lines = [];
+  const liRe = /<li\b[^>]*>([\s\S]*?)<\/li>/gi;
+  let lm;
+  while ((lm = liRe.exec(raw))) lines.push(stripHtml(lm[1]));
+  if (!lines.length) {
+    for (const line of raw.split("\n")) lines.push(line);
+  }
+  return lines;
+}
+
+function parseModelNotes(text, modelNames) {
+  const known = new Map(modelNames.map((name) => [nameKey(name), name]));
+  const notesByKey = new Map();
+  for (const line of extractNoteLines(text)) {
+    const trimmed = String(line).trim().replace(/^[-*]\s+/, "");
+    const m = trimmed.match(/^(.+?)\s*:\s+(.+)$/);
+    if (!m) continue;
+    if (/^input\s+/i.test(m[2])) continue;
+    const matched = splitModelNames(m[1])
+      .map((name) => known.get(nameKey(name)))
+      .filter(Boolean);
+    if (!matched.length) continue;
+    const note = m[2].replace(/\s+/g, " ").trim();
+    if (!note) continue;
+    for (const name of matched) {
+      const key = nameKey(name);
+      if (!notesByKey.has(key)) notesByKey.set(key, []);
+      const list = notesByKey.get(key);
+      if (!list.includes(note)) list.push(note);
+    }
+  }
+  return notesByKey;
+}
+
+function applyNotesToModels(models, sourceText) {
+  const notesByKey = parseModelNotes(
+    sourceText,
+    models.map((m) => m.name)
+  );
+  if (![...notesByKey.values()].some((notes) => notes.length)) return models;
+  return models.map((model) => {
+    const extra = notesByKey.get(nameKey(model.name));
+    if (!extra?.length) return model;
+    const prefix = [];
+    if (model.rules?.older) prefix.push("Older model");
+    if (model.rules?.free) prefix.push("Free");
+    const notes = [...prefix, ...extra].join("; ");
+    const rules = { ...parseNotesRules(notes, model.name) };
+    if (model.rules?.older) rules.older = true;
+    if (model.rules?.free) rules.free = true;
+    const entry = { ...model, notes };
+    if (Object.keys(rules).length) entry.rules = rules;
+    return entry;
+  });
 }
 
 /** Parse ### Auto pricing table (Token type | Price per 1M tokens). */
@@ -136,7 +290,15 @@ function parseAutoPoolFromMarkdown(md) {
   return null;
 }
 
-export { parseModelsFromMarkdown, parseAutoPoolFromMarkdown, extractMarkdownTables, parsePrice };
+export {
+  parseModelsFromMarkdown,
+  parseModelsFromMarkdownLists,
+  parseAutoPoolFromMarkdown,
+  extractMarkdownTables,
+  parsePrice,
+  applyNotesToModels,
+  parseModelNotes,
+};
 
 // ---------- HTML table parser ----------
 
@@ -247,7 +409,9 @@ function parseModelsFromTables(tables) {
       if (!isValidModelName(name)) continue;
       const inputP = parsePrice(cells[inputIdx]);
       const outputP = parsePrice(cells[outputIdx]);
-      if (!inputP || !outputP) continue;
+      if (!hasBillableOrFreeRates(cells[inputIdx], cells[outputIdx], inputP, outputP)) {
+        continue;
+      }
       const cacheP =
         cacheReadIdx >= 0 && cacheReadIdx < cells.length
           ? parsePrice(cells[cacheReadIdx])
@@ -259,8 +423,10 @@ function parseModelsFromTables(tables) {
       const notes =
         notesIdx >= 0 && notesIdx < cells.length ? String(cells[notesIdx]).trim() : "";
       const rules = parseNotesRules(notes, name);
+      if (isFreeRate(cells[inputIdx]) && isFreeRate(cells[outputIdx])) rules.free = true;
       const entry = { name, inputP, cacheP, cacheWriteP, outputP };
       if (notes) entry.notes = notes;
+      else if (rules.free) entry.notes = "Free";
       if (Object.keys(rules).length) entry.rules = rules;
       byKey.set(nameKey(name), entry);
     }
@@ -357,42 +523,44 @@ function parseModelsFromJsonBlobs(html) {
 
 function isMarkdownSource(url, text) {
   if (url.endsWith(".md")) return true;
-  if (text.includes("### Model pricing")) return true;
+  if (text.includes("### Model pricing") || text.includes("### Included models")) return true;
   if (text.startsWith("# ") && text.includes("| Model")) return true;
+  if (/^\s*[-*]\s+.+:\s*input\s+/m.test(text)) return true;
+  if (text.includes("# Models & pricing")) return true;
   return false;
 }
 
 function parseContent(text, url) {
   const mdTables = isMarkdownSource(url, text) ? extractMarkdownTables(text).length : 0;
-
-  if (isMarkdownSource(url, text)) {
-    const fromMd = parseModelsFromMarkdown(text);
-    if (fromMd.length >= MIN_EXPECTED_MODELS) {
-      return {
-        models: fromMd,
-        strategy: "markdown",
-        tables: mdTables,
-        mdTables,
-        sample: fromMd.slice(0, 3).map((m) => m.name),
-      };
-    }
+  const fromMd = isMarkdownSource(url, text) ? parseModelsFromMarkdown(text) : [];
+  if (fromMd.length >= MIN_EXPECTED_MODELS) {
+    return {
+      models: fromMd,
+      strategy: "markdown",
+      tables: mdTables,
+      mdTables,
+      sample: fromMd.slice(0, 3).map((m) => m.name),
+    };
   }
 
   const htmlTables = extractTables(text);
   const fromTables = parseModelsFromTables(htmlTables);
-  if (fromTables.length >= MIN_EXPECTED_MODELS) {
+  const merged = mergeParsedModels(fromMd, fromTables);
+  if (merged.length >= MIN_EXPECTED_MODELS) {
     return {
-      models: fromTables,
-      strategy: "tables",
+      models: merged,
+      strategy: fromTables.length >= fromMd.length ? "tables" : "markdown",
       tables: htmlTables.length,
       mdTables,
-      sample: fromTables.slice(0, 3).map((m) => m.name),
+      sample: merged.slice(0, 3).map((m) => m.name),
     };
   }
 
   const fromJson = parseModelsFromJsonBlobs(text);
-  const best = fromJson.length >= fromTables.length ? fromJson : fromTables;
-  const strategy = fromJson.length >= fromTables.length ? "json" : "tables";
+  const best = fromJson.length >= merged.length ? fromJson : merged;
+  let strategy = "markdown";
+  if (fromJson.length >= merged.length) strategy = "json";
+  else if (fromTables.length > fromMd.length) strategy = "tables";
   return {
     models: best,
     strategy,
@@ -423,11 +591,10 @@ function hashSourceBody(text) {
   return createHash("sha256").update(text).digest("hex").slice(0, 16);
 }
 
-async function fetchUrl(url, attempt = 0) {
-  // Cursor docs content-negotiate: the same path serves markdown or HTML.
-  // Prefer markdown — the HTML page is client-rendered and has incomplete tables.
+async function fetchUrl(url, attempt = 0, accept = MARKDOWN_ACCEPT) {
+  // Docs content-negotiate: the same path serves markdown or HTML.
+  // Prefer markdown lists; fall back to HTML tables if markdown is incomplete.
   // Do not append query strings: the docs CDN 404s some cache-bust tokens.
-  const accept = "text/markdown,text/plain,text/html,application/xhtml+xml,*/*";
   const res = await fetch(url, {
     headers: {
       "User-Agent": USER_AGENT,
@@ -441,7 +608,7 @@ async function fetchUrl(url, attempt = 0) {
   if (!res.ok) {
     if (attempt < 2) {
       await new Promise((r) => setTimeout(r, 800 * (attempt + 1)));
-      return fetchUrl(url, attempt + 1);
+      return fetchUrl(url, attempt + 1, accept);
     }
     throw new Error(`HTTP ${res.status} fetching ${url}`);
   }
@@ -449,7 +616,7 @@ async function fetchUrl(url, attempt = 0) {
   if (isInvalidSourceBody(text)) {
     if (attempt < 2) {
       await new Promise((r) => setTimeout(r, 800 * (attempt + 1)));
-      return fetchUrl(url, attempt + 1);
+      return fetchUrl(url, attempt + 1, accept);
     }
     throw new Error(`Invalid or cached-empty body from ${url} (${text.length}b)`);
   }
@@ -467,15 +634,26 @@ async function tryFetchAndParse() {
   const errors = [];
   let lastDiagnostic = null;
   for (const url of SOURCE_URLS) {
-    try {
-      const text = await fetchUrl(url);
-      const parsed = parseContent(text, url);
-      if (parsed.models.length >= MIN_EXPECTED_MODELS) {
-        return { url, text, ...parsed };
+    for (const accept of [MARKDOWN_ACCEPT, HTML_ACCEPT]) {
+      try {
+        const text = await fetchUrl(url, 0, accept);
+        const parsed = parseContent(text, url);
+        if (parsed.models.length >= MIN_EXPECTED_MODELS) {
+          let models = applyNotesToModels(parsed.models, text);
+          if (accept === MARKDOWN_ACCEPT) {
+            try {
+              const html = await fetchUrl(url, 0, HTML_ACCEPT);
+              models = applyNotesToModels(models, html);
+            } catch (err) {
+              errors.push(`${url} (text/html notes): ${err.message}`);
+            }
+          }
+          return { url, text, ...parsed, models };
+        }
+        lastDiagnostic = { url, text, ...parsed };
+      } catch (err) {
+        errors.push(`${url} (${accept.split(",")[0]}): ${err.message}`);
       }
-      lastDiagnostic = { url, text, ...parsed };
-    } catch (err) {
-      errors.push(`${url}: ${err.message}`);
     }
   }
   return { failed: true, errors, diagnostic: lastDiagnostic };
@@ -492,6 +670,36 @@ function readExisting() {
 
 function sortModels(models) {
   return [...models].sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/** Keep previously published notes/rules when the new docs omit a Notes column. */
+function preserveCatalogMeta(models, existing) {
+  if (!existing?.models?.length) return models;
+  const prev = new Map(existing.models.map((m) => [nameKey(m.name), m]));
+  return models.map((model) => {
+    const old = prev.get(nameKey(model.name));
+    if (!old) return model;
+    const entry = { ...model };
+    const parsedNotes = entry.notes || "";
+    const oldNotes = old.notes || "";
+    const parsedIsLive =
+      parsedNotes &&
+      !/^(Older model|Free)(;\s*(Older model|Free))?$/.test(parsedNotes);
+    if (parsedIsLive) entry.notes = parsedNotes;
+    else if (!parsedNotes) entry.notes = oldNotes;
+    else if (!oldNotes) entry.notes = parsedNotes;
+    else if (oldNotes.includes(parsedNotes)) entry.notes = oldNotes;
+    else if (parsedNotes.includes(oldNotes)) entry.notes = parsedNotes;
+    else entry.notes = `${parsedNotes}; ${oldNotes}`;
+    if (!entry.notes) delete entry.notes;
+    const rules = parsedIsLive
+      ? { ...(entry.rules || {}) }
+      : { ...(old.rules || {}), ...(entry.rules || {}) };
+    if (old.rules?.hidden) rules.hidden = true;
+    if (Object.keys(rules).length) entry.rules = rules;
+    else delete entry.rules;
+    return entry;
+  });
 }
 
 function rulesEqual(a, b) {
@@ -563,8 +771,8 @@ async function main() {
   }
 
   const { url, text, models: parsed, strategy } = result;
-  const models = sortModels(parsed);
   const existing = readExisting();
+  const models = sortModels(preserveCatalogMeta(parsed, existing));
   const parsedAutoPool = parseAutoPoolFromMarkdown(text);
   const autoPool = parsedAutoPool || existing?.autoPool || null;
   const checkedAt = new Date().toISOString();
@@ -582,7 +790,7 @@ async function main() {
     if (!digestChanged && catalogIsStale(digestSince)) {
       console.log(
         `::warning::Catalog and source body unchanged since ${digestSince} (${STALE_DAYS}+ days). ` +
-          "Docs may be stale on the CDN; compare manually with cursor.com/docs/models-and-pricing."
+          "Docs may be stale on the CDN; compare manually with docs.grok.com/build/agents-window/models-and-pricing."
       );
     }
     const payload = {
