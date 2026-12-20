@@ -99,6 +99,24 @@ test("parseNotesRules detects fast mode optional with 2x multiplier", () => {
   assert.equal(rules.fastModeMultiplier, 2);
 });
 
+test("parseNotesRules reads current docs long-context phrasing", () => {
+  const gpt = parseNotesRules(
+    "Requires Max Mode on legacy request-based plans; Fast mode is available at 2x pricing; Long context supports up to 1M tokens (>272k input tokens bills at 2x input/cache and 1.5x output); Regional and US-only endpoints are priced 10% higher"
+  );
+  assert.equal(gpt.requiresMaxMode, true);
+  assert.equal(gpt.fastModeAvailable, true);
+  assert.equal(gpt.fastModeMultiplier, 2);
+  assert.equal(gpt.longContextInputMultiplier, 2);
+  assert.equal(gpt.longContextThresholdK, 272);
+  assert.equal(gpt.regionalSurchargePct, undefined);
+
+  const grok = parseNotesRules(
+    "Long context (>256k input tokens) is billed at 2x standard rates, up to 500k; Fast mode is available at 2x pricing"
+  );
+  assert.equal(grok.longContextThresholdK, 256);
+  assert.equal(grok.fastModeAvailable, true);
+});
+
 test("isFastModeVariantName for dedicated fast models", () => {
   assert.equal(isFastModeVariantName("Claude 4.6 Opus (Fast mode)"), true);
   assert.equal(isFastModeVariantName("GPT-5 Fast"), true);

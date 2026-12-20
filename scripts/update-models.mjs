@@ -184,6 +184,82 @@ function mergeParsedModels(...groups) {
   return [...byKey.values()];
 }
 
+function splitModelNames(list) {
+  const names = [];
+  let current = "";
+  let depth = 0;
+  for (const ch of String(list)) {
+    if (ch === "(") depth += 1;
+    else if (ch === ")") depth = Math.max(0, depth - 1);
+    if (ch === "," && depth === 0) {
+      if (current.trim()) names.push(current.trim());
+      current = "";
+    } else {
+      current += ch;
+    }
+  }
+  if (current.trim()) names.push(current.trim());
+  return names;
+}
+
+function extractNoteLines(text) {
+  const raw = String(text);
+  const lines = [];
+  const liRe = /<li\b[^>]*>([\s\S]*?)<\/li>/gi;
+  let lm;
+  while ((lm = liRe.exec(raw))) lines.push(stripHtml(lm[1]));
+  if (!lines.length) {
+    for (const line of raw.split("\n")) lines.push(line);
+  }
+  return lines;
+}
+
+function parseModelNotes(text, modelNames) {
+  const known = new Map(modelNames.map((name) => [nameKey(name), name]));
+  const notesByKey = new Map();
+  for (const line of extractNoteLines(text)) {
+    const trimmed = String(line).trim().replace(/^[-*]\s+/, "");
+    const m = trimmed.match(/^(.+?)\s*:\s+(.+)$/);
+    if (!m) continue;
+    if (/^input\s+/i.test(m[2])) continue;
+    const matched = splitModelNames(m[1])
+      .map((name) => known.get(nameKey(name)))
+      .filter(Boolean);
+    if (!matched.length) continue;
+    const note = m[2].replace(/\s+/g, " ").trim();
+    if (!note) continue;
+    for (const name of matched) {
+      const key = nameKey(name);
+      if (!notesByKey.has(key)) notesByKey.set(key, []);
+      const list = notesByKey.get(key);
+      if (!list.includes(note)) list.push(note);
+    }
+  }
+  return notesByKey;
+}
+
+function applyNotesToModels(models, sourceText) {
+  const notesByKey = parseModelNotes(
+    sourceText,
+    models.map((m) => m.name)
+  );
+  if (![...notesByKey.values()].some((notes) => notes.length)) return models;
+  return models.map((model) => {
+    const extra = notesByKey.get(nameKey(model.name));
+    if (!extra?.length) return model;
+    const prefix = [];
+    if (model.rules?.older) prefix.push("Older model");
+    if (model.rules?.free) prefix.push("Free");
+    const notes = [...prefix, ...extra].join("; ");
+    const rules = { ...parseNotesRules(notes, model.name) };
+    if (model.rules?.older) rules.older = true;
+    if (model.rules?.free) rules.free = true;
+    const entry = { ...model, notes };
+    if (Object.keys(rules).length) entry.rules = rules;
+    return entry;
+  });
+}
+
 /** Parse ### Auto pricing table (Token type | Price per 1M tokens). */
 function parseAutoPoolFromMarkdown(md) {
   const tables = extractMarkdownTables(md)
@@ -220,6 +296,8 @@ export {
   parseAutoPoolFromMarkdown,
   extractMarkdownTables,
   parsePrice,
+  applyNotesToModels,
+  parseModelNotes,
 };
 
 // ---------- HTML table parser ----------
@@ -561,7 +639,16 @@ async function tryFetchAndParse() {
         const text = await fetchUrl(url, 0, accept);
         const parsed = parseContent(text, url);
         if (parsed.models.length >= MIN_EXPECTED_MODELS) {
-          return { url, text, ...parsed };
+          let models = applyNotesToModels(parsed.models, text);
+          if (accept === MARKDOWN_ACCEPT) {
+            try {
+              const html = await fetchUrl(url, 0, HTML_ACCEPT);
+              models = applyNotesToModels(models, html);
+            } catch (err) {
+              errors.push(`${url} (text/html notes): ${err.message}`);
+            }
+          }
+          return { url, text, ...parsed, models };
         }
         lastDiagnostic = { url, text, ...parsed };
       } catch (err) {
@@ -595,15 +682,22 @@ function preserveCatalogMeta(models, existing) {
     const entry = { ...model };
     const parsedNotes = entry.notes || "";
     const oldNotes = old.notes || "";
-    if (!parsedNotes) entry.notes = oldNotes;
+    const parsedIsLive =
+      parsedNotes &&
+      !/^(Older model|Free)(;\s*(Older model|Free))?$/.test(parsedNotes);
+    if (parsedIsLive) entry.notes = parsedNotes;
+    else if (!parsedNotes) entry.notes = oldNotes;
     else if (!oldNotes) entry.notes = parsedNotes;
     else if (oldNotes.includes(parsedNotes)) entry.notes = oldNotes;
     else if (parsedNotes.includes(oldNotes)) entry.notes = parsedNotes;
     else entry.notes = `${parsedNotes}; ${oldNotes}`;
     if (!entry.notes) delete entry.notes;
-    const rules = { ...(old.rules || {}), ...(entry.rules || {}) };
+    const rules = parsedIsLive
+      ? { ...(entry.rules || {}) }
+      : { ...(old.rules || {}), ...(entry.rules || {}) };
     if (old.rules?.hidden) rules.hidden = true;
     if (Object.keys(rules).length) entry.rules = rules;
+    else delete entry.rules;
     return entry;
   });
 }

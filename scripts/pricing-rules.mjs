@@ -31,7 +31,14 @@ export function parseNotesRules(notes, modelName = "") {
   const disc = n.match(/(\d+)\s*%\s*discount on cached input/);
   if (disc) rules.cachedInputDiscountPct = Number(disc[1]);
 
-  if (
+  const longCtx =
+    n.match(/>\s*(\d+)\s*k[^.;]{0,80}(?:billed at 2x|bills(?: the full request)? at 2x)/) ||
+    n.match(/2x when the input exceeds\s+(\d+)\s*k/) ||
+    n.match(/cost is 2x when the input exceeds\s+(\d+)\s*k/);
+  if (longCtx) {
+    rules.longContextInputMultiplier = 2;
+    rules.longContextThresholdK = Number(longCtx[1]);
+  } else if (
     /2x when the input exceeds 200k/.test(n) ||
     /cost is 2x when the input exceeds 200k/.test(n) ||
     (/2x input pricing/.test(n) && /long context|1m tokens/.test(n))

@@ -7,6 +7,7 @@ import {
   parseModelsFromMarkdown,
   parseModelsFromMarkdownLists,
   parseAutoPoolFromMarkdown,
+  applyNotesToModels,
   catalogIsStale,
 } from "./update-models.mjs";
 
@@ -91,4 +92,23 @@ test("parseModelsFromMarkdown still reads legacy pricing tables", () => {
   const md = readFileSync(FIXTURE, "utf8");
   const models = parseModelsFromMarkdown(md);
   assert.ok(models.length >= 2);
+});
+
+test("applyNotesToModels attaches HTML docs notes to new catalog models", () => {
+  const models = parseModelsFromMarkdownLists(readFileSync(LIST_FIXTURE, "utf8"));
+  const html = `
+    <ul>
+      <li><span>Claude Sonnet 5.5:</span> Requires Max Mode on legacy request-based plans</li>
+      <li><span>Claude Sonnet 5.5:</span> Up to 1M tokens with extended context at the same per-token rates (no long-context surcharge)</li>
+      <li><span>Grok 4.7:</span> Fast mode is available at 2x pricing</li>
+      <li><span>Grok 4.7:</span> Long context (&gt;256k input tokens) is billed at 2x standard rates, up to 500k</li>
+    </ul>`;
+  const annotated = applyNotesToModels(models, html);
+  const sonnet = annotated.find((m) => m.name === "Claude Sonnet 5.5");
+  assert.equal(sonnet.rules?.requiresMaxMode, true);
+  assert.equal(sonnet.rules?.maxModeWaivesLongSurcharge, true);
+  const grok = annotated.find((m) => m.name === "Grok 4.7");
+  assert.equal(grok.rules?.fastModeAvailable, true);
+  assert.equal(grok.rules?.fastModeMultiplier, 2);
+  assert.equal(grok.rules?.longContextThresholdK, 256);
 });
