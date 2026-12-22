@@ -1,10 +1,23 @@
 {
-  "updatedAt": "2026-12-20T12:38:34.573Z",
-  "checkedAt": "2026-12-21T15:25:53.169Z",
+  "updatedAt": "2026-12-22T14:02:47.435Z",
+  "checkedAt": "2026-12-22T14:02:47.435Z",
   "source": "https://docs.grok.com/build/agents-window/models-and-pricing",
-  "sourceDigest": "18ab3aaaf77a8756",
-  "sourceDigestSince": "2026-12-20T12:38:34.573Z",
+  "sourceDigest": "94b428f474851082",
+  "sourceDigestSince": "2026-12-22T14:02:47.435Z",
   "models": [
+    {
+      "name": "Amazon Ergo",
+      "inputP": 1.1,
+      "cacheP": 0.033,
+      "cacheWriteP": 0,
+      "outputP": 3.3,
+      "notes": "Older model; Requires Max Mode on legacy request-based plans; Up to 1M tokens in Max Mode at the same per-token rates (no long-context surcharge); Cached input is billed at $0.033 per million tokens with no separate cache-write charge",
+      "rules": {
+        "requiresMaxMode": true,
+        "maxModeWaivesLongSurcharge": true,
+        "older": true
+      }
+    },
     {
       "name": "Claude 4 Sonnet",
       "inputP": 3,
@@ -217,6 +230,19 @@
       }
     },
     {
+      "name": "Claude Opus 5.6",
+      "inputP": 4,
+      "cacheP": 0.2,
+      "cacheWriteP": 5,
+      "outputP": 20,
+      "notes": "Requires Max Mode on legacy request-based plans; Regional and US-only endpoints are priced 10% higher ($4.40/M input, $22/M output); Up to 1M tokens with extended context at the same per-token rates (no long-context surcharge); Fast mode (`claude-opus-5-6-fast`) requires Max Mode on legacy request-based plans; Adaptive thinking is always on (no thinking toggle); default effort is medium; Same per-token rates as Claude Opus 5.5",
+      "rules": {
+        "requiresMaxMode": true,
+        "maxModeWaivesLongSurcharge": true,
+        "fastModeAvailable": true
+      }
+    },
+    {
       "name": "Claude Sonnet 5",
       "inputP": 2,
       "cacheP": 0.2,
@@ -237,6 +263,18 @@
       "cacheWriteP": 2.5,
       "outputP": 10,
       "notes": "Requires Max Mode on legacy request-based plans; Up to 1M tokens with extended context at the same per-token rates (no long-context surcharge); Same input and output rates as Claude Sonnet 5, with cache reads at $0.10/M instead of $0.20/M; US-only endpoints are priced 10% higher ($2.20/M input, $11/M output)",
+      "rules": {
+        "requiresMaxMode": true,
+        "maxModeWaivesLongSurcharge": true
+      }
+    },
+    {
+      "name": "Claude Sonnet 5.6",
+      "inputP": 2,
+      "cacheP": 0.1,
+      "cacheWriteP": 2.5,
+      "outputP": 10,
+      "notes": "Requires Max Mode on legacy request-based plans; Up to 1M tokens with extended context at the same per-token rates (no long-context surcharge); Adaptive thinking is always on (no thinking toggle); default effort is medium; Same per-token rates as Claude Sonnet 5.5; Regional and US-only endpoints are priced 10% higher ($2.20/M input, $11/M output)",
       "rules": {
         "requiresMaxMode": true,
         "maxModeWaivesLongSurcharge": true
