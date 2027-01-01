@@ -1,9 +1,9 @@
 {
-  "updatedAt": "2026-12-31T14:33:57.724Z",
-  "checkedAt": "2026-12-31T14:33:57.724Z",
+  "updatedAt": "2027-01-01T14:58:32.120Z",
+  "checkedAt": "2027-01-01T14:58:32.120Z",
   "source": "https://docs.grok.com/build/agents-window/models-and-pricing",
-  "sourceDigest": "94b428f474851082",
-  "sourceDigestSince": "2026-12-22T14:02:47.435Z",
+  "sourceDigest": "ef98d3367d1121ee",
+  "sourceDigestSince": "2027-01-01T14:58:32.120Z",
   "models": [
     {
       "name": "Amazon Ergo",
@@ -414,10 +414,10 @@
     },
     {
       "name": "Gemini 3.8 Flash",
-      "inputP": 0.75,
-      "cacheP": 0.075,
+      "inputP": 1.5,
+      "cacheP": 0.15,
       "cacheWriteP": 0,
-      "outputP": 3.75,
+      "outputP": 7.5,
       "notes": "-"
     },
     {
@@ -705,6 +705,30 @@
         "longContextThresholdK": 256,
         "fastModeAvailable": true,
         "fastModeMultiplier": 2
+      }
+    },
+    {
+      "name": "Grok 5 Beta",
+      "inputP": 1,
+      "cacheP": 0.1,
+      "cacheWriteP": 0,
+      "outputP": 3,
+      "notes": "Promotional pricing: rates include a 50% discount during the beta period; Long context (>256k input tokens) is billed at 2x standard rates, up to 576k",
+      "rules": {
+        "longContextInputMultiplier": 2,
+        "longContextThresholdK": 256
+      }
+    },
+    {
+      "name": "Grok 5 Beta 576k",
+      "inputP": 2,
+      "cacheP": 0.2,
+      "cacheWriteP": 0,
+      "outputP": 6,
+      "notes": "Promotional pricing: rates include a 50% discount during the beta period; Long context (>256k input tokens) is billed at 2x standard rates, up to 576k",
+      "rules": {
+        "longContextInputMultiplier": 2,
+        "longContextThresholdK": 256
       }
     },
     {
